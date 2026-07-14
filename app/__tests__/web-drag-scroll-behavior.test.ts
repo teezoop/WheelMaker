@@ -5,6 +5,7 @@ import {
   isChatUserScrollLocked,
   nextChatUserScrollLockUntil,
   resolveChatKeyboardInset,
+  resolveChatKeyboardLayoutViewportHeight,
   resolveChatKeyboardInsetScrollAction,
   resolveChatSessionReadWindowUpdate,
   resolveChatScrollBottomTop,
@@ -163,14 +164,24 @@ describe('web drag scroll behavior', () => {
       visualViewportHeight: 520,
       visualViewportOffsetTop: 0,
     })).toBe(324);
+    expect(resolveChatKeyboardLayoutViewportHeight({
+      currentLayoutViewportHeight: 844,
+      previousLayoutViewportHeight: 0,
+    })).toBe(844);
+    expect(resolveChatKeyboardLayoutViewportHeight({
+      currentLayoutViewportHeight: 520,
+      previousLayoutViewportHeight: 844,
+    })).toBe(844);
     expect(resolveChatKeyboardInset({
       windowInnerHeight: 844,
       visualViewportHeight: 808,
       visualViewportOffsetTop: 0,
     })).toBe(0);
     expect(mainTsx).toContain('resolveChatKeyboardInset({');
+    expect(mainTsx).toContain('resolveChatKeyboardLayoutViewportHeight({');
     expect(mainTsx).toContain('const mobileKeyboardLayoutViewportHeightRef = useRef(0);');
     expect(mainTsx).toContain('layoutViewportHeight,');
+    expect(mainTsx).toContain('mobileKeyboardLayoutViewportHeightRef.current = layoutViewportHeight;');
     expect(mainTsx).toContain("window.addEventListener('resize', handleWindowResize);");
     expect(mainTsx).not.toContain('window.innerHeight - (viewport.height + viewport.offsetTop)');
   });

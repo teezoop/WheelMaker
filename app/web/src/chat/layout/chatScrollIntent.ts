@@ -28,6 +28,16 @@ function normalizeChatKeyboardInset(value: number): number {
   return Number.isFinite(value) ? Math.max(0, Math.round(value)) : 0;
 }
 
+export function resolveChatKeyboardLayoutViewportHeight(input: {
+  currentLayoutViewportHeight: number;
+  previousLayoutViewportHeight: number;
+}): number {
+  return Math.max(
+    normalizeChatKeyboardInset(input.currentLayoutViewportHeight),
+    normalizeChatKeyboardInset(input.previousLayoutViewportHeight),
+  );
+}
+
 export function resolveChatKeyboardInset(input: {
   windowInnerHeight: number;
   layoutViewportHeight?: number;
