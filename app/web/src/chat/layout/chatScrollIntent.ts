@@ -30,21 +30,26 @@ function normalizeChatKeyboardInset(value: number): number {
 
 export function resolveChatKeyboardInset(input: {
   windowInnerHeight: number;
+  layoutViewportHeight?: number;
   visualViewportHeight: number;
   visualViewportOffsetTop: number;
   openThreshold?: number;
 }): number {
   const windowInnerHeight = normalizeChatKeyboardInset(input.windowInnerHeight);
+  const layoutViewportHeight = Math.max(
+    windowInnerHeight,
+    normalizeChatKeyboardInset(input.layoutViewportHeight ?? 0),
+  );
   const visualViewportHeight = normalizeChatKeyboardInset(input.visualViewportHeight);
   const visualViewportOffsetTop = normalizeChatKeyboardInset(input.visualViewportOffsetTop);
   const openThreshold = normalizeChatKeyboardInset(input.openThreshold ?? CHAT_KEYBOARD_INSET_OPEN_THRESHOLD_PX);
   const visualViewportBottomGap = Math.max(
     0,
-    windowInnerHeight - (visualViewportHeight + visualViewportOffsetTop),
+    layoutViewportHeight - (visualViewportHeight + visualViewportOffsetTop),
   );
   const visualViewportHeightGap = Math.max(
     0,
-    windowInnerHeight - visualViewportHeight,
+    layoutViewportHeight - visualViewportHeight,
   );
   const inset = Math.max(visualViewportBottomGap, visualViewportHeightGap);
   return inset >= openThreshold ? inset : 0;
