@@ -207,6 +207,7 @@ import {
   isChatUserScrollLocked,
   nextChatUserScrollLockUntil,
   resolveChatKeyboardInset,
+  resolveChatKeyboardLayoutViewportHeight,
   resolveChatKeyboardInsetScrollAction,
   resolveChatSessionReadWindowUpdate,
   resolveChatScrollToBottomVisibility,
@@ -5608,19 +5609,17 @@ export function App() {
     };
     const updateInset = () => {
       const currentLayoutViewportHeight = readLayoutViewportHeight();
-      const layoutViewportHeight = Math.max(
+      const layoutViewportHeight = resolveChatKeyboardLayoutViewportHeight({
         currentLayoutViewportHeight,
-        mobileKeyboardLayoutViewportHeightRef.current,
-      );
+        previousLayoutViewportHeight: mobileKeyboardLayoutViewportHeightRef.current,
+      });
       const nextInset = resolveChatKeyboardInset({
         windowInnerHeight: window.innerHeight,
         layoutViewportHeight,
         visualViewportHeight: viewport.height,
         visualViewportOffsetTop: viewport.offsetTop,
       });
-      mobileKeyboardLayoutViewportHeightRef.current = nextInset > 0
-        ? layoutViewportHeight
-        : currentLayoutViewportHeight;
+      mobileKeyboardLayoutViewportHeightRef.current = layoutViewportHeight;
       setChatKeyboardInset(prev => (prev === nextInset ? prev : nextInset));
       setFloatingKeyboardOffset(prev => (prev === nextInset ? prev : nextInset));
     };
