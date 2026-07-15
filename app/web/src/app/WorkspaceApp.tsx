@@ -2679,6 +2679,7 @@ export function App() {
   const chatKeyboardInsetRef = useRef(chatKeyboardInset);
   const chatKeyboardInsetSettleTimerRef = useRef<number | null>(null);
   const mobileKeyboardLayoutViewportHeightRef = useRef(0);
+  const mobileKeyboardMeasuredInsetRef = useRef(0);
   const tabRef = useRef<Tab>(tab);
   const floatingDragStateRef = useRef<FloatingDragState | null>(null);
   const [gestureNavState, setGestureNavState] = useState<GestureNavigationState | null>(null);
@@ -5587,6 +5588,7 @@ export function App() {
   useEffect(() => {
     if (isWide || tab !== 'chat') {
       mobileKeyboardLayoutViewportHeightRef.current = 0;
+      mobileKeyboardMeasuredInsetRef.current = 0;
       setChatKeyboardInset(0);
       setFloatingKeyboardOffset(0);
       return;
@@ -5594,6 +5596,7 @@ export function App() {
     const viewport = window.visualViewport;
     if (!viewport) {
       mobileKeyboardLayoutViewportHeightRef.current = 0;
+      mobileKeyboardMeasuredInsetRef.current = 0;
       setChatKeyboardInset(0);
       setFloatingKeyboardOffset(0);
       return;
@@ -5606,6 +5609,7 @@ export function App() {
     );
     const resetLayoutViewportHeight = () => {
       mobileKeyboardLayoutViewportHeightRef.current = readLayoutViewportHeight();
+      mobileKeyboardMeasuredInsetRef.current = 0;
     };
     const updateInset = () => {
       const currentLayoutViewportHeight = readLayoutViewportHeight();
@@ -5618,9 +5622,10 @@ export function App() {
         layoutViewportHeight,
         visualViewportHeight: viewport.height,
         visualViewportOffsetTop: viewport.offsetTop,
-        previousInset: chatKeyboardInsetRef.current,
+        previousInset: mobileKeyboardMeasuredInsetRef.current,
       });
       mobileKeyboardLayoutViewportHeightRef.current = layoutViewportHeight;
+      mobileKeyboardMeasuredInsetRef.current = nextInset;
       setChatKeyboardInset(prev => (prev === nextInset ? prev : nextInset));
       setFloatingKeyboardOffset(prev => (prev === nextInset ? prev : nextInset));
     };

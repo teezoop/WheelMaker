@@ -193,9 +193,11 @@ describe('web drag scroll behavior', () => {
     expect(mainTsx).toContain('resolveChatKeyboardInset({');
     expect(mainTsx).toContain('resolveChatKeyboardLayoutViewportHeight({');
     expect(mainTsx).toContain('const mobileKeyboardLayoutViewportHeightRef = useRef(0);');
+    expect(mainTsx).toContain('const mobileKeyboardMeasuredInsetRef = useRef(0);');
     expect(mainTsx).toContain('layoutViewportHeight,');
-    expect(mainTsx).toContain('previousInset: chatKeyboardInsetRef.current,');
+    expect(mainTsx).toContain('previousInset: mobileKeyboardMeasuredInsetRef.current,');
     expect(mainTsx).toContain('mobileKeyboardLayoutViewportHeightRef.current = layoutViewportHeight;');
+    expect(mainTsx).toContain('mobileKeyboardMeasuredInsetRef.current = nextInset;');
     expect(mainTsx).toContain("window.addEventListener('resize', handleWindowResize);");
     expect(mainTsx).not.toContain('window.innerHeight - (viewport.height + viewport.offsetTop)');
   });
