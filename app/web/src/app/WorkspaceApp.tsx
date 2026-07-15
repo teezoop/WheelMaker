@@ -5618,6 +5618,7 @@ export function App() {
         layoutViewportHeight,
         visualViewportHeight: viewport.height,
         visualViewportOffsetTop: viewport.offsetTop,
+        previousInset: chatKeyboardInsetRef.current,
       });
       mobileKeyboardLayoutViewportHeightRef.current = layoutViewportHeight;
       setChatKeyboardInset(prev => (prev === nextInset ? prev : nextInset));

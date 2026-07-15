@@ -23,6 +23,7 @@ export function shouldAutoScrollChatToBottom(input: {
 export type ChatKeyboardInsetScrollAction = 'none' | 'immediate' | 'deferred';
 
 export const CHAT_KEYBOARD_INSET_OPEN_THRESHOLD_PX = 72;
+export const CHAT_KEYBOARD_INSET_STABILITY_TOLERANCE_PX = 24;
 
 function normalizeChatKeyboardInset(value: number): number {
   return Number.isFinite(value) ? Math.max(0, Math.round(value)) : 0;
@@ -43,7 +44,9 @@ export function resolveChatKeyboardInset(input: {
   layoutViewportHeight?: number;
   visualViewportHeight: number;
   visualViewportOffsetTop: number;
+  previousInset?: number;
   openThreshold?: number;
+  stabilityTolerance?: number;
 }): number {
   const windowInnerHeight = normalizeChatKeyboardInset(input.windowInnerHeight);
   const layoutViewportHeight = Math.max(
@@ -52,7 +55,11 @@ export function resolveChatKeyboardInset(input: {
   );
   const visualViewportHeight = normalizeChatKeyboardInset(input.visualViewportHeight);
   const visualViewportOffsetTop = normalizeChatKeyboardInset(input.visualViewportOffsetTop);
+  const previousInset = normalizeChatKeyboardInset(input.previousInset ?? 0);
   const openThreshold = normalizeChatKeyboardInset(input.openThreshold ?? CHAT_KEYBOARD_INSET_OPEN_THRESHOLD_PX);
+  const stabilityTolerance = normalizeChatKeyboardInset(
+    input.stabilityTolerance ?? CHAT_KEYBOARD_INSET_STABILITY_TOLERANCE_PX,
+  );
   const visualViewportBottomGap = Math.max(
     0,
     layoutViewportHeight - (visualViewportHeight + visualViewportOffsetTop),
@@ -61,8 +68,17 @@ export function resolveChatKeyboardInset(input: {
     0,
     layoutViewportHeight - visualViewportHeight,
   );
-  const inset = Math.max(visualViewportBottomGap, visualViewportHeightGap);
-  return inset >= openThreshold ? inset : 0;
+  if (visualViewportBottomGap < openThreshold && visualViewportHeightGap < openThreshold) {
+    return 0;
+  }
+  if (
+    previousInset > 0 &&
+    visualViewportBottomGap < previousInset &&
+    visualViewportHeightGap >= Math.max(0, previousInset - stabilityTolerance)
+  ) {
+    return previousInset;
+  }
+  return visualViewportBottomGap;
 }
 
 export function resolveChatKeyboardInsetScrollAction(input: {
